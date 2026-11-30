@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6f5c">
+<title>Home Organizer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10181a);--card:light-dark(#f1f6f4,#1a2427);--ink:light-dark(#122022,#e9f2ef);--soft:light-dark(#4f6264,#9fb3b0);--line:light-dark(#d9e4e1,#2b393c);--brand:light-dark(#1f6f5c,#5fd0b0);--accent:#f2994a;--danger:#d64545;--ok:light-dark(#1d7a4a,#5fd39a)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+.app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+header{background:var(--brand);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:3}
+header h1{font-size:19px;margin:0;flex:1;font-weight:800}
+header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;min-height:40px;padding:0 12px;font:600 14px Figtree,sans-serif}
+main{flex:1;padding:16px 16px 100px}
+h2{font-size:24px;line-height:1.15;margin:4px 0 12px;font-weight:800}
+h3{font-size:17px;margin:18px 0 8px}
+p{margin:0 0 10px}
+.small{font-size:14px;color:var(--soft)}
+.btn{display:block;width:100%;border:0;border-radius:14px;min-height:50px;padding:10px 14px;font:600 16px Figtree,sans-serif;cursor:pointer;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);margin:8px 0}
+.btn.p{background:var(--brand);color:#fff;box-shadow:none}
+.btn.a{background:var(--accent);color:#1b1206;box-shadow:none}
+.btn.d{color:var(--danger)}
+.btn.big{min-height:72px;font-size:20px;font-weight:800}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+label{display:grid;gap:6px;font-weight:600;font-size:15px;margin:10px 0}
+input,select,textarea{font:16px Figtree,sans-serif;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:80px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin:10px 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.stat{background:var(--card);border-radius:14px;padding:12px;text-align:center;border:0;color:var(--ink);font:inherit;cursor:pointer}
+.stat b{display:block;font-size:28px;font-weight:800;line-height:1.1}
+.stat span{font-size:13px;color:var(--soft)}
+.list{display:grid;gap:8px}
+.it{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;text-align:start;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:10px;width:100%;color:var(--ink);font:inherit;cursor:pointer}
+.th{width:52px;height:52px;border-radius:10px;background:var(--card);display:grid;place-content:center;overflow:hidden;font-weight:800;color:var(--soft);font-size:12px}
+.th img{width:100%;height:100%;object-fit:cover}
+.meta{font-size:13px;color:var(--soft)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--card);white-space:nowrap}
+.t-keep{background:#d6f2e4;color:#14563a}.t-revisit{background:#fff1c9;color:#6b5000}.t-sell{background:#dbe8ff;color:#1f3f8a}.t-donate{background:#f5dcf0;color:#7a2466}.t-relocate{background:#ffe0cc;color:#8a3d0a}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;min-height:42px;padding:6px 14px;font:600 15px Figtree,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.photo{width:100%;max-height:320px;object-fit:cover;border-radius:14px;margin:8px 0;background:var(--card)}
+.note{border-radius:12px;padding:10px 14px;margin:10px 0;background:var(--card);font-size:15px}
+.note.ok{color:var(--ok);font-weight:600}.note.err{color:var(--danger);font-weight:600}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav a{display:grid;justify-items:center;gap:2px;padding:8px 2px;min-height:58px;color:var(--soft);text-decoration:none;font-weight:600;font-size:12px}
+nav a svg{width:22px;height:22px}
+nav a.on{color:var(--brand)}
+nav a.scan{color:#fff}
+nav a.scan span.c{width:46px;height:46px;border-radius:50%;background:var(--accent);display:grid;place-content:center;margin-top:-18px;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+#reader{width:100%;border-radius:14px;overflow:hidden;background:#000;min-height:260px}
+.qty{display:flex;align-items:center;justify-content:center;gap:16px;margin:10px 0}
+.qty button{width:64px;height:64px;border-radius:50%;border:0;font:800 30px Figtree,sans-serif;background:var(--card);color:var(--ink)}
+.qty b{font-size:44px;font-weight:800;min-width:70px;text-align:center}
+.code{font-weight:800;letter-spacing:.02em}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><h1 id="title">Home Organizer</h1><button id="hbtn" class="hide"></button></header>
+  <main id="main"><p class="small">Loading…</p></main>
+</div>
+<nav id="nav" class="hide"><div class="in">
+  <a href="#home" data-r="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+  <a href="#spaces" data-r="spaces"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12h18M9 8h6M9 16h6"/></svg>Spaces</a>
+  <a href="#scan" data-r="scan" class="scan"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg></span></a>
+  <a href="#items" data-r="items"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7l8-4 8 4-8 4z"/><path d="M4 7v10l8 4 8-4V7"/></svg>Items</a>
+  <a href="#supplies" data-r="supplies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v4H6zM5 7h14v14H5z"/><path d="M9 12h6"/></svg>Supplies</a>
+</div></nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+{
+const SB_URL="https://ruoasxqwircmpcqyquav.supabase.co";
+const SB_KEY="sb_publishable_wfkVh0taeuVc-Nyjt7c4vA_l-jNn5JN";
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const DEC=[["keep","Keep"],["revisit","Revisit"],["sell","Sell"],["donate","Donate"],["relocate","Relocate"]];
+const FREQ=[["daily","Daily"],["weekly","Weekly"],["monthly","Monthly"],["seasonal","Seasonal"],["rarely","Rarely"]];
+const S={user:null,hh:null,spaces:[],items:[],supplies:[],urls:{},filter:"all",q:"",moveItem:null,pendingCode:null,flash:""};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const main=()=>$("main");
+const decName=d=>(DEC.find(x=>x[0]===d)||["",d])[1];
+const spaceName=id=>{const s=S.spaces.find(x=>x.id===id);return s?s.name:""};
+const norm=c=>String(c||"").trim().toUpperCase();
+let scanner=null;
+
+function setTitle(t,btn,fn){$("title").textContent=t;const b=$("hbtn");if(btn){b.textContent=btn;b.classList.remove("hide");b.onclick=fn}else b.classList.add("hide")}
+function nav(on){$("nav").classList.toggle("hide",!on);document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",location.hash.slice(1).split("/")[0]===a.dataset.r))}
+function flashHtml(){if(!S.flash)return"";const f=S.flash;S.flash="";return `<div class="note ${f.startsWith("!")?"err":"ok"}">${esc(f.replace(/^!/,""))}</div>`}
+
+async function stopScan(){if(scanner){try{await scanner.stop()}catch(e){}try{scanner.clear()}catch(e){}scanner=null}}
+
+async function loadAll(){
+  const hid=S.hh.id;
+  const [a,b,c]=await Promise.all([
+    sb.from("spaces").select("*").eq("household_id",hid).order("room").order("name"),
+    sb.from("items").select("*").eq("household_id",hid).order("updated_at",{ascending:false}),
+    sb.from("supplies").select("*").eq("household_id",hid).order("name")]);
+  if(a.error||b.error||c.error){S.flash="!Could not load data. Check your connection.";return}
+  S.spaces=a.data;S.items=b.data;S.supplies=c.data;
+  const paths=[...S.spaces,...S.items].map(x=>x.photo_path).filter(p=>p&&!S.urls[p]);
+  if(paths.length){const r=await sb.storage.from("photos").createSignedUrls(paths,3600);if(r.data)r.data.forEach(x=>{if(x.signedUrl)S.urls[x.path]=x.signedUrl})}
+}
+const thumb=x=>x.photo_path&&S.urls[x.photo_path]?`<span class="th"><img alt="" src="${esc(S.urls[x.photo_path])}"></span>`:`<span class="th">${esc((x.label_code||"").split("-").pop()||"·")}</span>`;
+
+/* ---------- Auth ---------- */
+function authView(mode="in"){
+  nav(false);setTitle("Home Organizer");
+  main().innerHTML=`<h2>${mode==="in"?"Sign in":"Create account"}</h2>
+  ${flashHtml()}
+  <form id="af"><label>Email<input id="em" type="email" autocomplete="email" required></label>
+  <label>Password<input id="pw" type="password" minlength="8" autocomplete="${mode==="in"?"current-password":"new-password"}" required></label>
+  <button class="btn p" type="submit">${mode==="in"?"Sign in":"Create account"}</button></form>
+  <button class="btn" id="sw">${mode==="in"?"New here? Create an account":"Have an account? Sign in"}</button>
+  <p class="small">Passwords need at least 8 characters.</p>`;
+  $("sw").onclick=()=>authView(mode==="in"?"up":"in");
+  $("af").onsubmit=async e=>{e.preventDefault();const email=$("em").value.trim(),password=$("pw").value;
+    if(mode==="in"){const {error}=await sb.auth.signInWithPassword({email,password});if(error){S.flash="!"+error.message;authView("in")}}
+    else{const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+      if(error){S.flash="!"+error.message;authView("up")}else if(!data.session){S.flash="Check your email and tap the confirm link. Then come back here and sign in.";authView("in")}}};
+}
+
+/* ---------- Household ---------- */
+async function pickHousehold(){
+  const {data,error}=await sb.from("households").select("*").order("created_at");
+  if(error){S.flash="!"+error.message;return null}
+  if(!data.length)return null;
+  let id=null;try{id=localStorage.getItem("ho-hh")}catch(e){}
+  return data.find(h=>h.id===id)||data[0];
+}
+function householdView(){
+  nav(false);setTitle("Set up");
+  main().innerHTML=`<h2>Set up your home</h2>${flashHtml()}
+  <div class="card"><h3 style="margin-top:0">Start a new home</h3>
+  <form id="cf"><label>Home name<input id="hn" required placeholder="Example: Payne home"></label>
+  <label>Label prefix<input id="hp" maxlength="4" value="KP"></label>
+  <button class="btn p" type="submit">Create</button></form></div>
+  <div class="card"><h3 style="margin-top:0">Join a home</h3><p class="small">Ask the owner for the 6-letter join code.</p>
+  <form id="jf"><label>Join code<input id="jc" required maxlength="6" autocapitalize="characters"></label>
+  <button class="btn" type="submit">Join</button></form></div>
+  <button class="btn" id="so">Sign out</button>`;
+  $("cf").onsubmit=async e=>{e.preventDefault();const {data,error}=await sb.rpc("create_household",{p_name:$("hn").value.trim(),p_prefix:$("hp").value.trim()});if(error){S.flash="!"+error.message;householdView()}else{try{localStorage.setItem("ho-hh",data)}catch(x){}boot()}};
+  $("jf").onsubmit=async e=>{e.preventDefault();const {data,error}=await sb.rpc("join_household",{p_code:$("jc").value.trim()});if(error){S.flash="!That code did not work. Check it and try again.";householdView()}else{try{localStorage.setItem("ho-hh",data)}catch(x){}boot()}};
+  $("so").onclick=()=>sb.auth.signOut();
+}
+
+/* ---------- Views ---------- */
+function homeView(){
+  setTitle(S.hh.name,"Settings",()=>location.hash="#settings");
+  const transit=S.items.filter(i=>i.decision==="relocate"&&!i.space_id).length;
+  const low=S.supplies.filter(s=>s.qty<=s.min_qty).length;
+  const revisit=S.items.filter(i=>i.decision==="revisit").length;
+  main().innerHTML=`${flashHtml()}
+  <button class="btn a big" onclick="location.hash='#scan'">Scan a label</button>
+  <div class="stats">
+    <button class="stat" data-go="#items" data-f="transit"><b>${transit}</b><span>To move</span></button>
+    <button class="stat" data-go="#items" data-f="revisit"><b>${revisit}</b><span>To decide</span></button>
+    <button class="stat" data-go="#supplies"><b>${low}</b><span>To buy</span></button>
+  </div>
+  <div class="row"><button class="btn" onclick="location.hash='#item/new'">+ Item</button><button class="btn" onclick="location.hash='#space/new'">+ Space</button></div>
+  <h3>Recent items</h3><div class="list">${S.items.slice(0,5).map(itemRow).join("")||`<p class="small">No items yet. Scan a label to start.</p>`}</div>`;
+  main().querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{if(b.dataset.f)S.filter=b.dataset.f;location.hash=b.dataset.go});
+}
+const itemRow=i=>`<button class="it" onclick="location.hash='#item/${i.id}'">${thumb(i)}<span><b>${esc(i.name)}</b><span class="meta" style="display:block">${i.space_id?esc(spaceName(i.space_id)):(i.decision==="relocate"?"In transit":"No space yet")}${i.label_code?" · "+esc(i.label_code):""}</span></span><span class="tag t-${i.decision}">${esc(decName(i.decision))}</span></button>`;
+const spaceRow=s=>{const n=S.items.filter(i=>i.space_id===s.id).length;return `<button class="it" onclick="location.hash='#space/${s.id}'">${thumb(s)}<span><b>${esc(s.name)}</b><span class="meta" style="display:block">${esc(s.room||"No room")}${s.label_code?" · "+esc(s.label_code):""}</span></span><span class="tag">${n}</span></button>`};
+
+function spacesView(){
+  setTitle("Spaces","+ Space",()=>location.hash="#space/new");
+  const rooms={};S.spaces.forEach(s=>{(rooms[s.room||"No room"]=rooms[s.room||"No room"]||[]).push(s)});
+  main().innerHTML=flashHtml()+(Object.keys(rooms).map(r=>`<h3>${esc(r)}</h3><div class="list">${rooms[r].map(spaceRow).join("")}</div>`).join("")||`<p class="small">No spaces yet. Scan an unused label and choose "Space".</p>`);
+}
+function itemsView(){
+  setTitle("Items","+ Item",()=>location.hash="#item/new");
+  const F=[["all","All"],["transit","To move"],...DEC];
+  const q=S.q.toLowerCase();
+  const rows=S.items.filter(i=>(S.filter==="all"||(S.filter==="transit"?(i.decision==="relocate"&&!i.space_id):i.decision===S.filter))&&(!q||(i.name+" "+(i.notes||"")+" "+(i.label_code||"")).toLowerCase().includes(q)));
+  main().innerHTML=`${flashHtml()}<input id="q" type="search" placeholder="Search items" value="${esc(S.q)}" aria-label="Search items">
+  <div class="chips">${F.map(f=>`<button class="chip" data-f="${f[0]}" aria-pressed="${S.filter===f[0]}">${esc(f[1])}</button>`).join("")}</div>
+  <div class="list">${rows.map(itemRow).join("")||`<p class="small">Nothing here.</p>`}</div>`;
+  main().querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;itemsView()});
+  const qi=$("q");qi.oninput=()=>{S.q=qi.value;const p=qi.selectionStart;itemsView();const n=$("q");n.focus();n.setSelectionRange(p,p)};
+}
+function suppliesView(){
+  setTitle("Supplies","+ Supply",()=>location.hash="#supply/new");
+  const low=S.supplies.filter(s=>s.qty<=s.min_qty);
+  main().innerHTML=`${flashHtml()}<p class="small">Scan a product barcode to count it down or up.</p>
+  ${low.length?`<div class="card"><h3 style="margin-top:0">Shopping list</h3>${low.map(s=>`<div>• ${esc(s.name)} <span class="small">(${s.qty} left)</span></div>`).join("")}</div>`:""}
+  <div class="list">${S.supplies.map(s=>`<button class="it" onclick="location.hash='#supply/${s.id}'"><span class="th">${s.qty}</span><span><b>${esc(s.name)}</b><span class="meta" style="display:block">${esc(spaceName(s.space_id)||"No space")} · min ${s.min_qty}</span></span>${s.qty<=s.min_qty?`<span class="tag t-relocate">Buy</span>`:""}</button>`).join("")||`<p class="small">No supplies yet.</p>`}</div>`;
+}
+function settingsView(){
+  setTitle("Settings","Done",()=>location.hash="#home");
+  main().innerHTML=`<div class="card"><b>${esc(S.hh.name)}</b><p class="small" style="margin-top:6px">Join code for helpers: <span class="code">${esc(S.hh.join_code)}</span></p><p class="small">Label prefix: ${esc(S.hh.label_prefix)}</p></div>
+  <p class="small">Signed in as ${esc(S.user.email)}</p>
+  <button class="btn" id="nh">Start or join another home</button>
+  <button class="btn d" id="so">Sign out</button>`;
+  $("so").onclick=()=>sb.auth.signOut();
+  $("nh").onclick=()=>householdView();
+}
+
+/* ---------- Photo ---------- */
+async function shrink(file){
+  const img=await createImageBitmap(file);const m=1200,r=Math.min(1,m/Math.max(img.width,img.height));
+  const c=document.createElement("canvas");c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  return await new Promise(res=>c.toBlob(res,"image/jpeg",.82));
+}
+async function uploadPhoto(input){
+  const f=input.files&&input.files[0];if(!f)return null;
+  const blob=await shrink(f);const path=`${S.hh.id}/${crypto.randomUUID()}.jpg`;
+  const {error}=await sb.storage.from("photos").upload(path,blob,{contentType:"image/jpeg"});
+  if(error){S.flash="!Photo did not upload: "+error.message;return null}
+  return path;
+}
+
+/* ---------- Space ---------- */
+function spaceForm(id){
+  const s=id==="new"?{name:"",room:"",purpose:"",label_code:S.pendingCode||""}:S.spaces.find(x=>x.id===id);
+  if(!s){location.hash="#spaces";return}
+  const rooms=[...new Set(S.spaces.map(x=>x.room).filter(Boolean))];
+  setTitle(id==="new"?"New space":"Edit space","Cancel",()=>history.back());
+  main().innerHTML=`${flashHtml()}<form id="f">
+  <label>Label<input id="lc" value="${esc(s.label_code||"")}" placeholder="${esc(S.hh.label_prefix)}-0001"></label>
+  <label>Name<input id="nm" required value="${esc(s.name)}" placeholder="Example: Under-stairs closet, top shelf"></label>
+  <label>Room<input id="rm" list="rooms" value="${esc(s.room||"")}" placeholder="Example: Hallway"><datalist id="rooms">${rooms.map(r=>`<option value="${esc(r)}">`).join("")}</datalist></label>
+  <label>Purpose: what belongs here?<textarea id="pu" placeholder="Example: Backup kitchen items and paper goods. Most-used in front.">${esc(s.purpose||"")}</textarea></label>
+  <label>Photo<input id="ph" type="file" accept="image/*" capture="environment"></label>
+  <button class="btn p" type="submit">Save</button></form>
+  ${id!=="new"?`<button class="btn d" id="del">Delete space</button>`:""}`;
+  $("f").onsubmit=async e=>{e.preventDefault();
+    const row={household_id:S.hh.id,label_code:norm($("lc").value)||null,name:$("nm").value.trim(),room:$("rm").value.trim()||null,purpose:$("pu").value.trim()||null};
+    const p=await uploadPhoto($("ph"));if(p)row.photo_path=p;
+    const r=id==="new"?await sb.from("spaces").insert(row).select().single():await sb.from("spaces").update(row).eq("id",id).select().single();
+    if(r.error){S.flash="!"+(r.error.code==="23505"?"That label is already used by another space.":r.error.message);spaceForm(id);return}
+    S.pendingCode=null;await loadAll();
+    if(S.moveItem){await finishMove(r.data.id);return}
+    location.hash="#space/"+r.data.id};
+  if($("del"))$("del").onclick=async()=>{if(!confirmBox("Delete this space? Items in it will show as having no space."))return;await sb.from("spaces").delete().eq("id",id);await loadAll();location.hash="#spaces"};
+}
+function confirmBox(msg){return window.confirm?(()=>{try{return window.confirm(msg)}catch(e){return true}})():true}
+function spaceView(id){
+  const s=S.spaces.find(x=>x.id===id);if(!s){location.hash="#spaces";return}
+  const its=S.items.filter(i=>i.space_id===id);const sup=S.supplies.filter(x=>x.space_id===id);
+  setTitle("Space","Edit",()=>location.hash="#space/"+id+"/edit");
+  main().innerHTML=`${flashHtml()}${s.photo_path&&S.urls[s.photo_path]?`<img class="photo" alt="" src="${esc(S.urls[s.photo_path])}">`:""}
+  <h2>${esc(s.name)}</h2><p class="small">${esc(s.room||"No room")}${s.label_code?` · <span class="code">${esc(s.label_code)}</span>`:""}</p>
+  <div class="card"><b>Purpose</b><p style="margin-top:4px">${esc(s.purpose||"Not set yet. Tap Edit to add what belongs here.")}</p></div>
+  <button class="btn p" onclick="location.hash='#item/new?space=${id}'">+ Add item here</button>
+  <h3>Items here (${its.length})</h3><div class="list">${its.map(itemRow).join("")||`<p class="small">Empty.</p>`}</div>
+  ${sup.length?`<h3>Supplies here</h3><div class="list">${sup.map(x=>`<button class="it" onclick="location.hash='#supply/${x.id}'"><span class="th">${x.qty}</span><span><b>${esc(x.name)}</b></span><span></span></button>`).join("")}</div>`:""}`;
+}
+
+/* ---------- Item ---------- */
+function itemForm(id,qs){
+  const params=new URLSearchParams(qs||"");
+  const it=id==="new"?{name:"",notes:"",decision:"revisit",frequency:null,space_id:params.get("space")||null,label_code:S.pendingCode||""}:S.items.find(x=>x.id===id);
+  if(!it){location.hash="#items";return}
+  let dec=it.decision,freq=it.frequency;
+  setTitle(id==="new"?"New item":"Edit item","Cancel",()=>history.back());
+  const draw=()=>{main().innerHTML=`${flashHtml()}<form id="f">
+  <label>Name<input id="nm" required value="${esc($("nm")?$("nm").value:it.name)}" placeholder="Example: Holiday serving dishes"></label>
+  <b>Decision</b><div class="chips">${DEC.map(d=>`<button type="button" class="chip" data-d="${d[0]}" aria-pressed="${dec===d[0]}">${d[1]}</button>`).join("")}</div>
+  <b>How often used?</b><div class="chips">${FREQ.map(d=>`<button type="button" class="chip" data-q="${d[0]}" aria-pressed="${freq===d[0]}">${d[1]}</button>`).join("")}</div>
+  <label>Space<select id="sp"><option value="">No space yet</option>${S.spaces.map(s=>`<option value="${s.id}" ${s.id===it.space_id?"selected":""}>${esc(s.name)}${s.room?" ("+esc(s.room)+")":""}</option>`).join("")}</select></label>
+  <label>Label (optional)<input id="lc" value="${esc(it.label_code||"")}" placeholder="For a box or sell item"></label>
+  <label>Notes<textarea id="no">${esc(it.notes||"")}</textarea></label>
+  <label>Photo<input id="ph" type="file" accept="image/*" capture="environment"></label>
+  <button class="btn p" type="submit">Save</button></form>
+  ${id!=="new"?`<button class="btn d" id="del">Delete item</button>`:""}`;
+  main().querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{it.name=$("nm").value;it.space_id=$("sp").value||null;it.label_code=$("lc").value;it.notes=$("no").value;dec=b.dataset.d;draw()});
+  main().querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{it.name=$("nm").value;it.space_id=$("sp").value||null;it.label_code=$("lc").value;it.notes=$("no").value;freq=freq===b.dataset.q?null:b.dataset.q;draw()});
+  $("f").onsubmit=async e=>{e.preventDefault();
+    const row={household_id:S.hh.id,name:$("nm").value.trim(),decision:dec,frequency:freq,space_id:$("sp").value||null,label_code:norm($("lc").value)||null,notes:$("no").value.trim()||null};
+    const p=await uploadPhoto($("ph"));if(p)row.photo_path=p;
+    const r=id==="new"?await sb.from("items").insert(row).select().single():await sb.from("items").update(row).eq("id",id).select().single();
+    if(r.error){S.flash="!"+(r.error.code==="23505"?"That label is already used by another item.":r.error.message);draw();return}
+    S.pendingCode=null;await loadAll();location.hash="#item/"+r.data.id};
+  if($("del"))$("del").onclick=async()=>{if(!confirmBox("Delete this item?"))return;await sb.from("items").delete().eq("id",id);await loadAll();location.hash="#items"};
+  };
+  draw();
+}
+function itemView(id){
+  const i=S.items.find(x=>x.id===id);if(!i){location.hash="#items";return}
+  setTitle("Item","Edit",()=>location.hash="#item/"+id+"/edit");
+  const f=(FREQ.find(x=>x[0]===i.frequency)||[0,"Not set"])[1];
+  main().innerHTML=`${flashHtml()}${i.photo_path&&S.urls[i.photo_path]?`<img class="photo" alt="" src="${esc(S.urls[i.photo_path])}">`:""}
+  <h2>${esc(i.name)}</h2>
+  <p><span class="tag t-${i.decision}">${esc(decName(i.decision))}</span> <span class="small">· Used: ${esc(f)}${i.label_code?` · <span class="code">${esc(i.label_code)}</span>`:""}</span></p>
+  <div class="card"><b>Where</b><p style="margin-top:4px">${i.space_id?`<a href="#space/${i.space_id}">${esc(spaceName(i.space_id))}</a>`:(i.decision==="relocate"?"In transit. Scan the new spot to finish the move.":"No space yet.")}</p></div>
+  ${i.notes?`<div class="card"><b>Notes</b><p style="margin-top:4px">${esc(i.notes)}</p></div>`:""}
+  <button class="btn a" id="mv">Move: scan the new spot</button>
+  <div class="row"><button class="btn" id="mr">Mark Relocate</button><button class="btn" id="mk">Mark Keep</button></div>`;
+  $("mv").onclick=()=>{S.moveItem=id;location.hash="#scan"};
+  $("mr").onclick=async()=>{await sb.from("items").update({decision:"relocate",space_id:null}).eq("id",id);await loadAll();S.flash="Marked to move. It shows under To move until you scan its new spot.";itemView(id)};
+  $("mk").onclick=async()=>{await sb.from("items").update({decision:"keep"}).eq("id",id);await loadAll();itemView(id)};
+}
+async function finishMove(spaceId){
+  const id=S.moveItem;S.moveItem=null;
+  const it=S.items.find(x=>x.id===id);
+  const r=await sb.from("items").update({space_id:spaceId,decision:it&&it.decision==="relocate"?"keep":(it?it.decision:"keep")}).eq("id",id);
+  await loadAll();S.flash=r.error?"!Move failed: "+r.error.message:`Moved to ${spaceName(spaceId)}.`;
+  location.hash="#item/"+id;
+}
+
+/* ---------- Supply ---------- */
+function supplyForm(id,qs){
+  const params=new URLSearchParams(qs||"");
+  const s=id==="new"?{name:"",barcode:params.get("barcode")||"",qty:1,min_qty:1,space_id:null}:S.supplies.find(x=>x.id===id);
+  if(!s){location.hash="#supplies";return}
+  setTitle(id==="new"?"New supply":"Edit supply","Cancel",()=>history.back());
+  main().innerHTML=`${flashHtml()}<form id="f">
+  <label>Name<input id="nm" required value="${esc(s.name)}" placeholder="Example: Paper towels"></label>
+  <label>Product barcode<input id="bc" value="${esc(s.barcode||"")}" inputmode="numeric"></label>
+  <div class="row"><label>On hand<input id="qt" type="number" min="0" value="${s.qty}"></label><label>Buy more at<input id="mn" type="number" min="0" value="${s.min_qty}"></label></div>
+  <label>Space<select id="sp"><option value="">No space</option>${S.spaces.map(x=>`<option value="${x.id}" ${x.id===s.space_id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
+  <button class="btn p" type="submit">Save</button></form>${id!=="new"?`<button class="btn d" id="del">Delete supply</button>`:""}`;
+  $("f").onsubmit=async e=>{e.preventDefault();
+    const row={household_id:S.hh.id,name:$("nm").value.trim(),barcode:$("bc").value.trim()||null,qty:Math.max(0,+$("qt").value||0),min_qty:Math.max(0,+$("mn").value||0),space_id:$("sp").value||null};
+    const r=id==="new"?await sb.from("supplies").insert(row).select().single():await sb.from("supplies").update(row).eq("id",id).select().single();
+    if(r.error){S.flash="!"+r.error.message;supplyForm(id,qs);return}
+    await loadAll();location.hash="#supply/"+r.data.id};
+  if($("del"))$("del").onclick=async()=>{if(!confirmBox("Delete this supply?"))return;await sb.from("supplies").delete().eq("id",id);await loadAll();location.hash="#supplies"};
+}
+function supplyView(id){
+  const s=S.supplies.find(x=>x.id===id);if(!s){location.hash="#supplies";return}
+  setTitle("Supply","Edit",()=>location.hash="#supply/"+id+"/edit");
+  main().innerHTML=`${flashHtml()}<h2>${esc(s.name)}</h2><p class="small">${esc(spaceName(s.space_id)||"No space")} · buy more at ${s.min_qty}</p>
+  <div class="qty"><button id="dn" aria-label="Use one">−</button><b id="q">${s.qty}</b><button id="up" aria-label="Add one">+</button></div>
+  ${s.qty<=s.min_qty?`<div class="note err">Time to buy more.</div>`:""}
+  <button class="btn a" onclick="location.hash='#scan'">Scan next</button>`;
+  const set=async d=>{const n=Math.max(0,s.qty+d);await sb.from("supplies").update({qty:n}).eq("id",id);await loadAll();supplyView(id)};
+  $("dn").onclick=()=>set(-1);$("up").onclick=()=>set(1);
+}
+
+/* ---------- Scan ---------- */
+async function scanView(){
+  setTitle(S.moveItem?"Scan the new spot":"Scan","Cancel",()=>{S.moveItem=null;location.hash="#home"});
+  main().innerHTML=`${flashHtml()}${S.moveItem?`<div class="note">Moving: <b>${esc((S.items.find(i=>i.id===S.moveItem)||{}).name||"")}</b>. Scan the label on its new space.</div>`:""}
+  <div id="reader"></div>
+  <form id="mf" style="margin-top:12px"><label>Or type a code<input id="mc" autocapitalize="characters" placeholder="${esc(S.hh.label_prefix)}-0001"></label><button class="btn" type="submit">Go</button></form>`;
+  $("mf").onsubmit=e=>{e.preventDefault();const v=$("mc").value.trim();if(v)handleCode(v)};
+  try{
+    scanner=new Html5Qrcode("reader");
+    await scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:240,height:240}},txt=>{handleCode(txt)},()=>{});
+  }catch(e){const r=$("reader");if(r)r.innerHTML=`<div class="note err" style="margin:0">Camera not available. Allow camera access in your browser, or type the code below.</div>`}
+}
+let handling=false;
+async function handleCode(raw){
+  if(handling)return;handling=true;
+  try{
+    await stopScan();
+    const code=norm(raw);
+    const sp=S.spaces.find(s=>norm(s.label_code)===code);
+    if(S.moveItem){
+      if(sp){await finishMove(sp.id);return}
+      if(S.items.find(i=>norm(i.label_code)===code)){S.flash="!That label is on an item, not a space. Scan a space label.";scanView();return}
+      S.pendingCode=code;location.hash="#space/new";return;
+    }
+    if(sp){location.hash="#space/"+sp.id;return}
+    const it=S.items.find(i=>norm(i.label_code)===code);if(it){location.hash="#item/"+it.id;return}
+    const su=S.supplies.find(s=>s.barcode&&norm(s.barcode)===code);
+    if(su){await sb.from("supplies").update({qty:Math.max(0,su.qty-1)}).eq("id",su.id);await loadAll();S.flash=`Used one ${su.name}. Tap + if you were adding instead.`;location.hash="#supply/"+su.id;return}
+    const pre=norm(S.hh.label_prefix)+"-";
+    if(code.startsWith(pre)){S.pendingCode=code;newLabelView(code);return}
+    if(/^\d{6,14}$/.test(code)){location.hash="#supply/new?barcode="+encodeURIComponent(code);return}
+    S.pendingCode=code;newLabelView(code);
+  }finally{handling=false}
+}
+function newLabelView(code){
+  setTitle("New label","Cancel",()=>{S.pendingCode=null;location.hash="#home"});
+  main().innerHTML=`<h2>Label <span class="code">${esc(code)}</span> is not used yet</h2><p>What are you putting it on?</p>
+  <button class="btn p big" id="as">A space (bin, shelf, closet)</button>
+  <button class="btn big" id="ai">An item (box, sell item)</button>`;
+  $("as").onclick=()=>{location.hash="#space/new"};
+  $("ai").onclick=()=>{location.hash="#item/new"};
+}
+
+/* ---------- Router ---------- */
+async function route(){
+  await stopScan();
+  if(!S.user||!S.hh)return;
+  const h=location.hash.slice(1)||"home";const [path,qs]=h.split("?");const p=path.split("/");
+  nav(true);
+  if(p[0]==="home")homeView();
+  else if(p[0]==="spaces")spacesView();
+  else if(p[0]==="items")itemsView();
+  else if(p[0]==="supplies")suppliesView();
+  else if(p[0]==="settings")settingsView();
+  else if(p[0]==="scan")scanView();
+  else if(p[0]==="space")p[1]==="new"||p[2]==="edit"?spaceForm(p[1]):spaceView(p[1]);
+  else if(p[0]==="item")p[1]==="new"||p[2]==="edit"?itemForm(p[1],qs):itemView(p[1]);
+  else if(p[0]==="supply")p[1]==="new"||p[2]==="edit"?supplyForm(p[1],qs):supplyView(p[1]);
+  else homeView();
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  S.user=session?session.user:null;
+  if(!S.user){authView("in");return}
+  S.hh=await pickHousehold();
+  if(!S.hh){householdView();return}
+  try{localStorage.setItem("ho-hh",S.hh.id)}catch(e){}
+  await loadAll();route();
+}
+sb.auth.onAuthStateChange((ev)=>{if(ev==="SIGNED_IN"||ev==="SIGNED_OUT")boot()});
+boot();
+}
+</script>
+</body>
+</html>
